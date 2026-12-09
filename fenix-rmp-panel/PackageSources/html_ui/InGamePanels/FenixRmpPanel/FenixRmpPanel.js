@@ -223,6 +223,7 @@
 
 	function keyOf(e) {
 		if (e.code && NUMPAD[e.code]) return NUMPAD[e.code];
+		if (!e.key && (e.keyCode === 13 || e.which === 13)) return "Enter";
 		if (e.keyCode >= 96 && e.keyCode <= 105) return String(e.keyCode - 96); // Coherent fallback
 		return e.key;
 	}
@@ -327,9 +328,36 @@
 		else if (action === "rmp") selectRmp(state.rmp === 1 ? 2 : 1);
 	}
 
+	function normKey(e) {
+		const k = keyOf(e) || "";
+		return k.length === 1 ? k.toLowerCase() : k;   // letter bindings ignore Shift / Caps Lock
+	}
+
+	// Inside the sim's text field Enter may never arrive as keydown (the sim
+	// treats it as "finish editing"). For Enter only, accept keypress / keyup
+	// as a fallback, making sure each physical press is handled exactly once.
+	// Other keys stay keydown-only so a key-up from the show/hide hotkey can't
+	// trigger an action when the panel appears.
+	let enterDown = false;
+	let enterPress = false;
+	function onKeyDown(e) {
+		if (normKey(e) === "Enter") enterDown = true;
+		onKey(e);
+	}
+	function onKeyPress(e) {
+		if (normKey(e) !== "Enter" || enterDown) return;
+		enterPress = true;
+		onKey(e);
+	}
+	function onKeyUp(e) {
+		if (normKey(e) !== "Enter") return;
+		if (!enterDown && !enterPress) onKey(e);
+		enterDown = false;
+		enterPress = false;
+	}
+
 	function onKey(e) {
-		let k = keyOf(e);
-		if (k.length === 1) k = k.toLowerCase();   // letter bindings ignore Shift / Caps Lock
+		const k = normKey(e);
 
 		if (capturing) {
 			e.preventDefault();
@@ -440,7 +468,9 @@
 		// Focus the hidden input on click (not mousedown) so the frame's
 		// own drag/resize handling is never interfered with.
 		ui.root.addEventListener("click", focusField);
-		ui.kbd.addEventListener("keydown", onKey);
+		ui.kbd.addEventListener("keydown", onKeyDown);
+		ui.kbd.addEventListener("keypress", onKeyPress);
+		ui.kbd.addEventListener("keyup", onKeyUp);
 		ui.kbd.addEventListener("focus", onFocus);
 		ui.kbd.addEventListener("blur", onBlur);
 
