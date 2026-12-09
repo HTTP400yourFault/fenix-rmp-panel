@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Fenix RMP panel preview</title>
+<link rel="stylesheet" href="/fenix-rmp-panel/PackageSources/html_ui/InGamePanels/FenixRmpPanel/FenixRmpPanel-v2.css" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  :root { --screenHeight: 1080; }
+  ingamepanel-fenixrmp { display: flex; width: 100%; height: 100%; }
+  body {
+    width: 1600px; height: 900px; overflow: hidden; position: relative;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(ellipse at 60% 30%, #9cc6ea 0%, #6fa3d4 35%, #3f6fa3 70%, #2b4f7a 100%);
+  }
+  /* Simple cockpit silhouette so the panel reads as "in-sim" */
+  .horizon { position: absolute; left: 0; right: 0; top: 520px; height: 380px;
+    background: linear-gradient(#5c6b52, #3c4636 40%, #2a3127); }
+  .glare { position: absolute; left: -50px; right: -50px; bottom: 0; height: 290px;
+    background: linear-gradient(#1b1e22, #0e1013); border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
+  .pillar { position: absolute; top: 0; bottom: 0; width: 120px; background: #121417; }
+  .pillar.l { left: 0; transform: skewX(8deg); left: -40px; }
+  .pillar.r { right: -40px; transform: skewX(-8deg); }
+  .du { position: absolute; bottom: 70px; width: 250px; height: 180px; background: #050608;
+    border: 10px solid #24282e; border-radius: 6px; }
+
+  /* MSFS-style top toolbar */
+  .toolbar { position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 4px; padding: 6px 10px; background: rgba(18,20,24,.88);
+    border-radius: 0 0 10px 10px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .tb { width: 44px; height: 40px; border-radius: 6px; display: flex; align-items: center;
+    justify-content: center; color: #d8dee6; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+  .tb svg { width: 26px; height: 26px; fill: #d8dee6; }
+  .tb.active { background: #00a7e1; }
+  .tb.active svg { fill: #fff; }
+  .tb.sep { width: 1px; background: #3a4048; margin: 4px 4px; padding: 0; }
+
+  /* Toolbar panel window frame (approximation of the sim's ingame-ui frame) */
+  .frame { position: absolute; top: 62px; left: 920px; width: 440px;
+    background: #14171c; border-radius: 8px; overflow: hidden;
+    box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); }
+  .frame-head { display: flex; align-items: center; height: 34px; padding: 0 10px 0 14px;
+    background: #0d0f12; color: #e8edf3; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+  .frame-head .ctl { margin-left: auto; display: flex; gap: 14px; color: #8b95a3; font-size: 15px; }
+  .frame-body { height: 318px; display: flex; }
+
+  .caption { position: absolute; left: 920px; top: 446px; width: 440px; color: #fff;
+    font-size: 12px; opacity: .85; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+  <div class="horizon"></div>
+  <div class="pillar l"></div><div class="pillar r"></div>
+  <div class="glare"></div>
+  <div class="du" style="left:290px"></div><div class="du" style="left:570px"></div>
+  <div class="du" style="left:850px"></div><div class="du" style="left:1130px"></div>
+
+  <div class="toolbar">
+    <div class="tb">☰</div><div class="tb sep"></div>
+    <div class="tb">ATC</div>
+    <div class="tb">CAM</div>
+    <div class="tb">CKL</div>
+    <div class="tb">MAP</div>
+    <div class="tb">WX</div>
+    <div class="tb sep"></div>
+    <div class="tb">BATC</div>
+    <div class="tb active" id="our-icon"></div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-head">FENIX RMP <div class="ctl"><span>–</span><span>✕</span></div></div>
+    <div class="frame-body" id="mount"></div>
+  </div>
+
+  <script src="mock-simvar.js"></script>
+  <script>
+    (async () => {
+      const base = "/fenix-rmp-panel/PackageSources/html_ui";
+      // Toolbar icon straight from the package
+      document.getElementById("our-icon").innerHTML =
+        await (await fetch(base + "/icons/toolbar/ICON_TOOLBAR_FENIX_RMP.svg")).text();
+      // Panel markup straight from the package HTML
+      const html = await (await fetch(base + "/InGamePanels/FenixRmpPanel/FenixRmpPanel.html")).text();
+      const m = html.match(/<!-- PANEL-START -->([\s\S]*)<!-- PANEL-END -->/);
+      document.getElementById("mount").innerHTML = "<ingamepanel-fenixrmp>" + m[1] + "</ingamepanel-fenixrmp>";
+      const s = document.createElement("script");
+      s.src = base + "/InGamePanels/FenixRmpPanel/FenixRmpPanel.js";
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SimBase.Document Type="InGamePanels" version="1,0">
+	<InGamePanels.InGamePanelDefinition
+		id="FENIX_RMP_PANEL"
+		Name="Fenix RMP"
+		url="html_ui/InGamePanels/FenixRmpPanel/FenixRmpPanel.html"
+		resizeDirections="Both"
+		minWidth="24"
+		minHeight="19"
+		defaultWidth="30"
+		defaultHeight="25">
+		<Icon>ICON_TOOLBAR_FENIX_RMP</Icon>
+	</InGamePanels.InGamePanelDefinition>
+</SimBase.Document>

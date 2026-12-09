@@ -1,0 +1,271 @@
+/* Source for FenixRmpPanel.css. s(N) = N px at 1080p, scaled to the sim's
+   resolution via --screenHeight (same approach as other MSFS 2024 toolbar
+   panels). Build: python3 build_css.py
+   Styled after the A320 Radio Management Panel. */
+
+@font-face {
+	font-family: "DSEG7";
+	src: url("fonts/DSEG7Classic-Bold.ttf") format("truetype");
+	font-weight: normal;
+}
+
+ingame-ui#FenixRmpPanel {
+	display: flex;
+	flex-direction: column;
+	width: 100% !important;
+	height: 100% !important;
+}
+ingame-ui#FenixRmpPanel .ingameUiContent {
+	display: flex !important;
+	flex-direction: column !important;
+	width: 100% !important;
+	height: 100% !important;
+	min-width: 0 !important;
+	min-height: 0 !important;
+	overflow: hidden !important;
+	flex: 1 1 auto !important;
+}
+
+#rmp-root {
+	--plate: #5b646e;
+	--plate-hi: #6b7580;
+	--plate-lo: #4a525b;
+	--engrave: #eef2f5;
+	--key: #141618;
+	--key-edge: #2b2f34;
+	--lcd: #f3e7e1;
+	--lcd-ghost: rgba(243, 231, 225, 0.07);
+	--entry: #7fe3ff;
+	--green: #3fd06a;
+	--tri-off: #7b838c;
+
+	position: relative;
+	box-sizing: border-box;
+	flex: 1 1 auto;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	overflow: hidden;
+	padding: calc(var(--screenHeight) * (10px / 1080)) calc(var(--screenHeight) * (14px / 1080)) calc(var(--screenHeight) * (8px / 1080));
+	background-color: var(--plate);
+	background-image: linear-gradient(170deg, var(--plate-hi) 0%, var(--plate) 45%, var(--plate-lo) 100%);
+	color: var(--engrave);
+	font-size: calc(var(--screenHeight) * (14px / 1080));
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	outline: none;
+}
+#rmp-root * { box-sizing: border-box; }
+
+#rmp-kbd {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.rmp-row { display: flex; align-items: flex-end; flex-shrink: 0; }
+.rmp-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+
+/* Engraved white captions above the windows */
+.rmp-caption {
+	font-size: calc(var(--screenHeight) * (12px / 1080));
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	color: var(--engrave);
+	text-align: center;
+	margin-bottom: calc(var(--screenHeight) * (3px / 1080));
+	white-space: nowrap;
+}
+
+/* Display bezel with corner screws */
+.rmp-bezel {
+	position: relative;
+	padding: calc(var(--screenHeight) * (6px / 1080)) calc(var(--screenHeight) * (10px / 1080));
+	border-radius: calc(var(--screenHeight) * (6px / 1080));
+	background-color: #4b535c;
+	border: 1px solid #3a4148;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px calc(var(--screenHeight) * (2px / 1080)) rgba(0, 0, 0, 0.45);
+}
+.rmp-bezel:before, .rmp-bezel:after {
+	content: "";
+	position: absolute;
+	top: calc(var(--screenHeight) * (4px / 1080));
+	width: calc(var(--screenHeight) * (5px / 1080));
+	height: calc(var(--screenHeight) * (5px / 1080));
+	border-radius: 50%;
+	background-color: #8a939c;
+	border: 1px solid #2f353b;
+}
+.rmp-bezel:before { left: calc(var(--screenHeight) * (3px / 1080)); }
+.rmp-bezel:after { right: calc(var(--screenHeight) * (3px / 1080)); }
+
+.rmp-lcd {
+	position: relative;
+	height: calc(var(--screenHeight) * (36px / 1080));
+	background-color: #0b0b0c;
+	border: calc(var(--screenHeight) * (2px / 1080)) solid #6e5a3c;
+	border-radius: calc(var(--screenHeight) * (3px / 1080));
+	font-family: "DSEG7", "Consolas", monospace;
+	font-size: calc(var(--screenHeight) * (24px / 1080));
+	line-height: calc(var(--screenHeight) * (32px / 1080));
+	text-align: right;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.rmp-lcd { text-align: center; }
+.rmp-lcd .ghost, .rmp-lcd .val {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	text-align: center;
+}
+.rmp-lcd .ghost { color: var(--lcd-ghost); }
+.rmp-lcd .val { color: var(--lcd); }
+.rmp-lcd.entry .val { color: var(--entry); }
+.rmp-lcd .val .ph { color: rgba(127, 227, 255, 0.25); }
+
+/* Green double-arrow transfer key */
+.rmp-xfer {
+	flex: 0 0 calc(var(--screenHeight) * (56px / 1080));
+	height: calc(var(--screenHeight) * (36px / 1080));
+	margin: 0 calc(var(--screenHeight) * (10px / 1080)) calc(var(--screenHeight) * (8px / 1080));
+	border-radius: calc(var(--screenHeight) * (4px / 1080));
+	background-color: var(--key);
+	border: 1px solid var(--key-edge);
+	box-shadow: 0 calc(var(--screenHeight) * (2px / 1080)) calc(var(--screenHeight) * (3px / 1080)) rgba(0, 0, 0, 0.5);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.rmp-xfer svg { width: calc(var(--screenHeight) * (36px / 1080)); height: calc(var(--screenHeight) * (18px / 1080)); fill: var(--green); }
+.rmp-xfer:hover, .rmp-xfer.flash { background-color: #23272b; }
+.rmp-xfer.flash svg { fill: #7dff9f; }
+
+/* Middle row */
+.rmp-mid { margin-top: calc(var(--screenHeight) * (6px / 1080)); align-items: flex-end; }
+.rmp-seg { display: flex; flex-shrink: 0; }
+
+/* Black square keys with indicator triangle above (like VHF1/VHF2/VHF3) */
+.key-wrap { display: flex; flex-direction: column; align-items: center; margin-right: calc(var(--screenHeight) * (10px / 1080)); }
+.key-wrap .tri {
+	width: 0;
+	height: 0;
+	margin-bottom: calc(var(--screenHeight) * (4px / 1080));
+	border-left: calc(var(--screenHeight) * (7px / 1080)) solid transparent;
+	border-right: calc(var(--screenHeight) * (7px / 1080)) solid transparent;
+	border-top: calc(var(--screenHeight) * (9px / 1080)) solid var(--tri-off);
+	opacity: 0.6;
+}
+.key-wrap .tri.on, .key-wrap .seg.on { }
+.key {
+	min-width: calc(var(--screenHeight) * (58px / 1080));
+	height: calc(var(--screenHeight) * (36px / 1080));
+	padding: 0 calc(var(--screenHeight) * (8px / 1080));
+	border-radius: calc(var(--screenHeight) * (4px / 1080));
+	background-color: var(--key);
+	border: 1px solid var(--key-edge);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 calc(var(--screenHeight) * (2px / 1080)) calc(var(--screenHeight) * (3px / 1080)) rgba(0, 0, 0, 0.5);
+	color: #f4f6f8;
+	font-size: calc(var(--screenHeight) * (14px / 1080));
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.key:hover { background-color: #202428; }
+.key .arrow { color: var(--green); margin-left: calc(var(--screenHeight) * (4px / 1080)); }
+.key.disabled, .rmp-xfer.disabled { opacity: 0.5; pointer-events: none; }
+
+/* Selected RMP key lights its triangle green */
+.key-wrap.lit .tri { border-top-color: var(--green); opacity: 1; }
+
+/* Link lamp styled like the SEL light */
+.rmp-link { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; margin-right: calc(var(--screenHeight) * (12px / 1080)); }
+.rmp-link .lamp {
+	position: relative;
+	width: calc(var(--screenHeight) * (38px / 1080));
+	height: calc(var(--screenHeight) * (38px / 1080));
+	border-radius: 50%;
+	background-color: #2a2d31;
+	border: 1px solid #1c1e21;
+	color: #6d747b;
+	font-size: calc(var(--screenHeight) * (10px / 1080));
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.rmp-link .lamp .dot {
+	position: absolute;
+	bottom: calc(var(--screenHeight) * (5px / 1080));
+	width: calc(var(--screenHeight) * (5px / 1080));
+	height: calc(var(--screenHeight) * (5px / 1080));
+	border-radius: 50%;
+	background-color: #5a6066;
+}
+.rmp-link .lamp-text { margin-top: calc(var(--screenHeight) * (3px / 1080)); font-size: calc(var(--screenHeight) * (9px / 1080)); letter-spacing: 0.06em; color: #c9d0d6; white-space: nowrap; }
+.rmp-link.live .lamp { color: var(--green); border-color: #1f5a31; }
+.rmp-link.live .lamp .dot { background-color: var(--green); }
+
+.rmp-entry-col { flex: 1 1 0; }
+.rmp-caret-hint { font-weight: 400; letter-spacing: 0; color: #cfd6dc; font-style: italic; }
+#rmp-root.focused .rmp-caret-hint { display: none; }
+#rmp-root.focused .rmp-bezel.entry { border-color: var(--entry); box-shadow: 0 0 0 1px var(--entry); }
+.rmp-bezel.entry.invalid { border-color: #ff5b5b !important; box-shadow: 0 0 0 1px #ff5b5b !important; }
+
+/* Action keys */
+.rmp-actions { margin-top: calc(var(--screenHeight) * (8px / 1080)); align-items: center; }
+.rmp-actions .key-wrap { flex: 1 1 0; margin-right: calc(var(--screenHeight) * (8px / 1080)); }
+.rmp-actions .key-wrap:last-child { margin-right: 0; }
+.rmp-actions .key-wrap.wide { flex: 1.3 1 0; }
+.rmp-actions .key { width: 100%; }
+
+.rmp-status {
+	flex-shrink: 0;
+	margin-top: calc(var(--screenHeight) * (6px / 1080));
+	min-height: calc(var(--screenHeight) * (16px / 1080));
+	font-size: calc(var(--screenHeight) * (12px / 1080));
+	color: #e4e9ed;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.rmp-status.ok { color: #8dffb0; }
+.rmp-status.err { color: #ffb0a8; }
+.rmp-status.busy { color: #ffd98a; }
+
+.rmp-keys {
+	display: flex;
+	flex-wrap: nowrap;
+	overflow: hidden;
+	flex-shrink: 0;
+	margin-top: calc(var(--screenHeight) * (5px / 1080));
+	padding-top: calc(var(--screenHeight) * (5px / 1080));
+	border-top: 1px solid rgba(255, 255, 255, 0.35);
+	font-size: calc(var(--screenHeight) * (11px / 1080));
+	color: #dfe5ea;
+}
+.rmp-keys span { margin-right: calc(var(--screenHeight) * (10px / 1080)); white-space: nowrap; }
+.rmp-keys kbd {
+	display: inline-block;
+	min-width: calc(var(--screenHeight) * (18px / 1080));
+	padding: 0 calc(var(--screenHeight) * (4px / 1080));
+	margin-right: calc(var(--screenHeight) * (3px / 1080));
+	border: 1px solid var(--key-edge);
+	border-radius: calc(var(--screenHeight) * (3px / 1080));
+	background-color: var(--key);
+	color: #f4f6f8;
+	font-family: inherit;
+	font-size: calc(var(--screenHeight) * (10px / 1080));
+	text-align: center;
+}

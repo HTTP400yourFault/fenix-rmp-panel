@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" href="/SCSS/common.css" />
+		<link rel="stylesheet" href="FenixRmpPanel-v2.css" />
+		<script type="text/javascript" src="/JS/coherent.js"></script>
+		<script type="text/javascript" src="/JS/common.js"></script>
+		<script type="text/javascript" src="/JS/simvar.js"></script>
+		<script type="text/javascript" src="/JS/Services/ToolBarPanels.js"></script>
+		<link rel="import" href="/templates/ingameUi/ingameUi.html" />
+		<link rel="import" href="/templates/ingameUiHeader/ingameUiHeader.html" />
+		<script type="text/javascript" src="FenixRmpPanel.js"></script>
+	</head>
+	<body class="border-box">
+		<ingamepanel-fenixrmp>
+			<ingame-ui id="FenixRmpPanel" panel-id="FENIX_RMP_PANEL" title="Fenix RMP" class="ingameUiFrame panelInvisible"
+				content-fit="true" resize="both" min-width="460" min-height="360">
+				<!-- PANEL-START -->
+				<div id="rmp-root" tabindex="0">
+					<input id="rmp-kbd" type="text" autocomplete="off" aria-label="Frequency entry" />
+
+					<!-- Row 1: displays + transfer key, laid out like the A320 RMP -->
+					<div class="rmp-row rmp-displays">
+						<div class="rmp-col">
+							<div class="rmp-caption">ACTIVE</div>
+							<div class="rmp-bezel">
+								<div class="rmp-lcd"><span class="ghost">888.888</span><span class="val" id="rmp-active">---.---</span></div>
+							</div>
+						</div>
+						<div class="rmp-xfer" id="rmp-xfer" title="Transfer (Numpad +)">
+							<svg viewBox="0 0 48 24"><path d="M0 12 12 2v6h24V2l12 10-12 10v-6H12v6z"/></svg>
+						</div>
+						<div class="rmp-col">
+							<div class="rmp-caption">STBY/CRS</div>
+							<div class="rmp-bezel">
+								<div class="rmp-lcd"><span class="ghost">888.888</span><span class="val" id="rmp-stby">---.---</span></div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Row 2: RMP selector keys, link light, entry window -->
+					<div class="rmp-row rmp-mid">
+						<div class="rmp-seg" id="rmp-seg">
+							<div class="key-wrap"><div class="tri"></div><div class="key seg on" data-rmp="1">RMP1</div></div>
+							<div class="key-wrap"><div class="tri"></div><div class="key seg" data-rmp="2">RMP2</div></div>
+						</div>
+						<div class="rmp-link" id="rmp-link" title="Fenix data link">
+							<div class="lamp">LINK<span class="dot"></span></div>
+							<div class="lamp-text" id="rmp-link-text">NO DATA</div>
+						</div>
+						<div class="rmp-col rmp-entry-col">
+							<div class="rmp-caption">ENTRY <span class="rmp-caret-hint">· click to type</span></div>
+							<div class="rmp-bezel entry" id="rmp-entry">
+								<div class="rmp-lcd entry"><span class="ghost">888.888</span><span class="val" id="rmp-entry-digits">___.___</span></div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Row 3: action keys -->
+					<div class="rmp-row rmp-actions">
+						<div class="key-wrap"><div class="key" id="rmp-clr">CLR</div></div>
+						<div class="key-wrap"><div class="key" id="rmp-load">LOAD</div></div>
+						<div class="key-wrap wide"><div class="key" id="rmp-loadx">LOAD <span class="arrow">&#8596;</span></div></div>
+					</div>
+
+					<div class="rmp-status" id="rmp-status">Type a frequency. Leading 1 is optional.</div>
+
+					<div class="rmp-keys">
+						<span><kbd>Enter</kbd> load</span>
+						<span><kbd>+</kbd> swap</span>
+						<span><kbd>*</kbd> both</span>
+						<span><kbd>-</kbd> clear</span>
+						<span><kbd>/</kbd> RMP</span>
+					</div>
+				</div>
+				<!-- PANEL-END -->
+			</ingame-ui>
+		</ingamepanel-fenixrmp>
+	</body>
+</html>

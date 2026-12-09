@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#ffffff">
+  <!-- Radio head: body with two display windows and a transfer arrow -->
+  <path d="M6 16h52a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4zm3 7v10h17V23H9zm29 0v10h17V23H38z" fill-rule="evenodd"/>
+  <path d="M28 26h6v-3l5 5-5 5v-3h-6z"/>
+  <circle cx="17" cy="41" r="3"/>
+  <circle cx="46" cy="41" r="3"/>
+</svg>
