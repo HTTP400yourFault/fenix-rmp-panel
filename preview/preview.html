@@ -83,7 +83,7 @@
       // Panel markup straight from the package HTML
       const html = await (await fetch(base + "/InGamePanels/FenixRmpPanel/FenixRmpPanel.html")).text();
       const m = html.match(/<!-- PANEL-START -->([\s\S]*)<!-- PANEL-END -->/);
-      document.getElementById("mount").innerHTML = "<ingamepanel-fenixrmp>" + m[1] + "</ingamepanel-fenixrmp>";
+      document.getElementById("mount").innerHTML = "<ingamepanel-fenixrmp><ingame-ui id=\"FenixRmpPanel\">" + m[1] + "</ingame-ui></ingamepanel-fenixrmp>";
       const s = document.createElement("script");
       s.src = base + "/InGamePanels/FenixRmpPanel/FenixRmpPanel.js";
       document.body.appendChild(s);

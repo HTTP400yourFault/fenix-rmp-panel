@@ -27,6 +27,8 @@
 		SETTLE_STABLE_MS: 40,  // display unchanged this long = the Fenix has finished applying
 		FIRST_CHANGE_MS: 150,  // no change at all within this = the write had no effect
 		SETTLE_MAX_MS: 2000,   // hard cap per write
+		HOTKEY_EVENT: "ATC_MENU_9", // sim key event that shows/hides the panel (bind a key to it in Controls)
+		AUTO_HIDE_MS: 900,     // pause after Load + Swap before the panel hides itself
 		XFER_INCREMENT: 2,     // how much to add to S_PED_RMP#_XFER per press
 		MIN_KHZ: 118000,
 		MAX_KHZ: 136990,
@@ -185,8 +187,10 @@
 				await sleep(80);
 				await transfer();
 				status("Active " + fmt(got) + note, "ok");
+				// Frequency is now active: hide the panel after a short pause
+				setTimeout(() => setHidden(true), CFG.AUTO_HIDE_MS);
 			} else {
-				status("STBY set to " + fmt(got) + note + ". Press + to swap.", "ok");
+				status("STBY set to " + fmt(got) + note + ". Press " + keyLabel(keys.swap) + " to swap.", "ok");
 			}
 			state.entry = "";
 			renderEntry();
@@ -223,26 +227,130 @@
 		return e.key;
 	}
 
+	// ---------- Key bindings (user-configurable, persisted) ----------
+	const KEYS_STORE = "FENIX_RMP_PANEL_KEYS";
+	const DEFAULT_KEYS = { load: "*", swap: "s", both: "Enter", clear: "-", rmp: "/" };
+	const ACTIONS = [
+		["load", "load"],
+		["swap", "swap"],
+		["both", "both"],
+		["clear", "clear"],
+		["rmp", "RMP"],
+	];
+	// Digits, "." and Backspace are for typing; Esc always clears / cancels
+	const RESERVED = /^([0-9.]|Backspace|Escape|Tab)$/;
+	const MODIFIERS = /^(Shift|Control|Alt|Meta|AltGraph|CapsLock|NumLock|OS)$/;
+	let keys = loadKeys();
+	let capturing = null;   // action waiting for its new key
+
+	function readStore(k) {
+		try {
+			if (typeof GetStoredData === "function") return GetStoredData(k);
+			return window.localStorage ? window.localStorage.getItem(k) : null;
+		} catch (e) { return null; }
+	}
+	function writeStore(k, v) {
+		try {
+			if (typeof SetStoredData === "function") SetStoredData(k, v);
+			else if (window.localStorage) window.localStorage.setItem(k, v);
+		} catch (e) { /* storage unavailable: binding lasts until the panel reloads */ }
+	}
+	function loadKeys() {
+		const raw = readStore(KEYS_STORE);
+		if (raw) {
+			try {
+				const saved = JSON.parse(raw);
+				const out = Object.assign({}, DEFAULT_KEYS);
+				Object.keys(out).forEach((a) => { if (typeof saved[a] === "string" && saved[a]) out[a] = saved[a]; });
+				return out;
+			} catch (e) { /* corrupt value: fall back to defaults */ }
+		}
+		return Object.assign({}, DEFAULT_KEYS);
+	}
+	function saveKeys() { writeStore(KEYS_STORE, JSON.stringify(keys)); }
+
+	function keyLabel(k) {
+		if (k === " ") return "Space";
+		if (k.length === 1) return k.toUpperCase();
+		return k.replace(/^Arrow/, "");
+	}
+
+	function renderKeys() {
+		if (!ui.keys) return;
+		const html = ACTIONS.map(([a, label]) => {
+			const cls = capturing === a ? "hint capturing" : "hint";
+			const kb = capturing === a ? "press key" : keyLabel(keys[a]);
+			return '<span class="' + cls + '" data-action="' + a + '" title="Click to change this key"><kbd>' + kb + "</kbd> " + label + "</span>";
+		}).join("");
+		const custom = ACTIONS.some(([a]) => keys[a] !== DEFAULT_KEYS[a]);
+		ui.keys.innerHTML = html + (custom ? '<span class="rmp-reset" data-reset="1" title="Restore default keys">reset</span>' : "");
+	}
+
+	function startCapture(action) {
+		capturing = action;
+		renderKeys();
+		status("Press the new key for \"" + action + "\" (Esc to cancel)", "busy");
+		focusField();
+	}
+
+	function handleCapture(k) {
+		if (MODIFIERS.test(k)) return;   // wait for a real key
+		const a = capturing;
+		capturing = null;
+		if (k === "Escape") {
+			status("Key change canceled", "");
+		} else if (RESERVED.test(k)) {
+			status(keyLabel(k) + " is reserved for typing frequencies", "err");
+		} else {
+			const other = Object.keys(keys).find((x) => x !== a && keys[x] === k);
+			if (other) keys[other] = keys[a];   // swap so no key does two things
+			keys[a] = k;
+			saveKeys();
+			status(keyLabel(k) + " now does \"" + a + "\"" + (other ? " (swapped with " + other + ")" : ""), "ok");
+		}
+		renderKeys();
+	}
+
+	function resetKeys() {
+		capturing = null;
+		keys = Object.assign({}, DEFAULT_KEYS);
+		saveKeys();
+		renderKeys();
+		status("Keys reset to defaults", "ok");
+	}
+
+	function runAction(action) {
+		if (action === "load") load(false);
+		else if (action === "both") load(true);
+		else if (action === "swap") { if (!state.busy) transfer().then(() => status("Swapped", "ok")); }
+		else if (action === "clear") state.entry = "";
+		else if (action === "rmp") selectRmp(state.rmp === 1 ? 2 : 1);
+	}
+
 	function onKey(e) {
-		const k = keyOf(e);
+		let k = keyOf(e);
+		if (k.length === 1) k = k.toLowerCase();   // letter bindings ignore Shift / Caps Lock
+
+		if (capturing) {
+			e.preventDefault();
+			e.stopPropagation();
+			handleCapture(k);
+			return;
+		}
+
 		let handled = true;
+		const action = Object.keys(keys).find((a) => keys[a] === k);
 
 		if (/^[0-9]$/.test(k)) {
 			if (normalizedDigits(state.entry + k).length <= 6) state.entry += k;
-		} else if (k === "." || k === "Decimal") {
+		} else if (k === ".") {
 			if (!state.entry.includes(".")) state.entry += ".";
 		} else if (k === "Backspace") {
 			state.entry = state.entry.slice(0, -1);
-		} else if (k === "-" || k === "Subtract" || k === "Delete" || k === "Escape") {
+		} else if (k === "Escape") {
 			state.entry = "";
-		} else if (k === "Enter") {
-			load(false);
-		} else if (k === "+" || k === "Add") {
-			if (!state.busy) transfer().then(() => status("Swapped", "ok"));
-		} else if (k === "*" || k === "Multiply") {
-			load(true);
-		} else if (k === "/" || k === "Divide") {
-			selectRmp(state.rmp === 1 ? 2 : 1);
+		} else if (action) {
+			runAction(action);
 		} else {
 			handled = false;
 		}
@@ -326,6 +434,7 @@
 			loadx: $("rmp-loadx"),
 			clr: $("rmp-clr"),
 			xfer: $("rmp-xfer"),
+			keys: $("rmp-keys"),
 		};
 
 		// Focus the hidden input on click (not mousedown) so the frame's
@@ -343,15 +452,67 @@
 		ui.seg.querySelectorAll(".seg").forEach((b) =>
 			btn(b, () => selectRmp(Number(b.dataset.rmp)))
 		);
+		ui.keys.addEventListener("click", (e) => {
+			e.stopPropagation();
+			let t = e.target;   // walk up by hand: the sim's browser may lack Element.closest
+			while (t && t !== ui.keys && !(t.dataset && (t.dataset.action || t.dataset.reset))) t = t.parentNode;
+			if (t === ui.keys) t = null;
+			if (!t) { focusField(); return; }
+			if (t.dataset.reset) resetKeys();
+			else startCapture(t.dataset.action);
+			focusField();
+		});
+		renderKeys();
 		bound = true;
 	}
 
-	function unhideFrame() {
-		const frame = document.getElementById("FenixRmpPanel");
-		if (frame && frame.classList.contains("hide")) {
-			frame.classList.remove("hide");
-			frame.classList.remove("panelInvisible");
+	// ---------- Hotkey show/hide ----------
+	// Same approach as other MSFS toolbar panels: while the panel is open,
+	// intercept one sim key event and use it to show/hide the panel. The
+	// panel never closes, it is just made invisible and click-through.
+	let keyListener = null;
+
+	function frameEl() { return document.getElementById("FenixRmpPanel"); }
+
+	function setHidden(hide) {
+		const f = frameEl();
+		if (!f) return;
+		f.classList.toggle("rmpHotkeyHidden", hide);
+		if (hide) {
+			if (ui.kbd) ui.kbd.blur();   // give the keyboard back to the sim
+		} else {
+			state.entry = "";
+			renderEntry();
+			status("Type a frequency. Leading 1 is optional.", "");
+			setTimeout(focusField, 0);    // ready to type straight away
 		}
+	}
+
+	function onKeyIntercepted(name) {
+		if (name !== CFG.HOTKEY_EVENT) return;
+		const f = frameEl();
+		const hidden = f ? f.classList.contains("rmpHotkeyHidden") : false;
+		setHidden(!hidden);   // toggle
+	}
+
+	function registerHotkey() {
+		if (keyListener || typeof RegisterViewListener !== "function") return;
+		try {
+			keyListener = RegisterViewListener("JS_LISTENER_KEYEVENT", () => {
+				Coherent.call("INTERCEPT_KEY_EVENT", CFG.HOTKEY_EVENT, 1);
+				keyListener.on("keyIntercepted", onKeyIntercepted);
+			});
+		} catch (e) {
+			keyListener = null;   // hotkey unavailable; toolbar button still works
+		}
+	}
+
+	function unregisterHotkey() {
+		if (!keyListener) return;
+		try {
+			if (typeof keyListener.unregister === "function") keyListener.unregister();
+		} catch (e) { /* ignore */ }
+		keyListener = null;
 	}
 
 	function start() {
@@ -364,11 +525,9 @@
 			selectRmp(state.rmp);
 			status("Type a frequency. Leading 1 is optional.", "");
 		}
-		// MSFS 2024 adds a "hide" class to custom toolbar panels, and while
-		// "panelInvisible" is also present the window can't be dragged.
-		// Strip both, but only when "hide" is there (FS2020 behavior unchanged).
-		// The sim may add "hide" slightly after load, so check a few times.
-		[0, 250, 1000].forEach((ms) => setTimeout(unhideFrame, ms));
+		const f = frameEl();
+		if (f) f.classList.remove("rmpHotkeyHidden");   // opening from the toolbar always shows it
+		registerHotkey();
 		renderEntry();
 		poll();
 		if (!pollTimer) pollTimer = setInterval(poll, CFG.POLL_MS);
@@ -377,6 +536,8 @@
 	function stop() {
 		if (pollTimer) clearInterval(pollTimer);
 		pollTimer = null;
+		if (capturing) { capturing = null; renderKeys(); }
+		unregisterHotkey();
 		if (ui.kbd) ui.kbd.blur();   // hand the keyboard back to the sim
 	}
 

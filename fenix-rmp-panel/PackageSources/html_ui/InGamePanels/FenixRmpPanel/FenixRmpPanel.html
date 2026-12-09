@@ -6,15 +6,18 @@
 		<link rel="stylesheet" href="FenixRmpPanel-v2.css" />
 		<script type="text/javascript" src="/JS/coherent.js"></script>
 		<script type="text/javascript" src="/JS/common.js"></script>
+		<script type="text/javascript" src="/JS/dataStorage.js"></script>
+		<script type="text/javascript" src="/JS/buttons.js"></script>
 		<script type="text/javascript" src="/JS/simvar.js"></script>
 		<script type="text/javascript" src="/JS/Services/ToolBarPanels.js"></script>
+		<link rel="import" href="/templates/NewPushButton/NewPushButton.html" />
 		<link rel="import" href="/templates/ingameUi/ingameUi.html" />
 		<link rel="import" href="/templates/ingameUiHeader/ingameUiHeader.html" />
 		<script type="text/javascript" src="FenixRmpPanel.js"></script>
 	</head>
 	<body class="border-box">
 		<ingamepanel-fenixrmp>
-			<ingame-ui id="FenixRmpPanel" panel-id="FENIX_RMP_PANEL" title="Fenix RMP" class="ingameUiFrame panelInvisible"
+			<ingame-ui id="FenixRmpPanel" panel-id="FENIX_RMP_PANEL" title="" class="ingameUiFrame panelInvisible"
 				content-fit="true" resize="both" min-width="460" min-height="360">
 				<!-- PANEL-START -->
 				<div id="rmp-root" tabindex="0">
@@ -28,7 +31,7 @@
 								<div class="rmp-lcd"><span class="ghost">888.888</span><span class="val" id="rmp-active">---.---</span></div>
 							</div>
 						</div>
-						<div class="rmp-xfer" id="rmp-xfer" title="Transfer (Numpad +)">
+						<div class="rmp-xfer" id="rmp-xfer" title="Transfer">
 							<svg viewBox="0 0 48 24"><path d="M0 12 12 2v6h24V2l12 10-12 10v-6H12v6z"/></svg>
 						</div>
 						<div class="rmp-col">
@@ -66,13 +69,8 @@
 
 					<div class="rmp-status" id="rmp-status">Type a frequency. Leading 1 is optional.</div>
 
-					<div class="rmp-keys">
-						<span><kbd>Enter</kbd> load</span>
-						<span><kbd>+</kbd> swap</span>
-						<span><kbd>*</kbd> both</span>
-						<span><kbd>-</kbd> clear</span>
-						<span><kbd>/</kbd> RMP</span>
-					</div>
+					<!-- Filled from the saved key bindings; click a hint to change its key -->
+					<div class="rmp-keys" id="rmp-keys"></div>
 				</div>
 				<!-- PANEL-END -->
 			</ingame-ui>

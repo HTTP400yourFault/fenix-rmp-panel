@@ -81,4 +81,23 @@
 		},
 	};
 	window.__mockRmps = rmps;
+
+	// Stand-in for the sim's key-event listener: __fireKeyEvent("ATC_MENU_9")
+	// behaves like pressing the key bound to that event while the sim has focus.
+	const intercepted = new Set();
+	const handlers = [];
+	window.Coherent = window.Coherent || {
+		call(name, ev) { if (name === "INTERCEPT_KEY_EVENT") intercepted.add(ev); return Promise.resolve(); },
+		trigger() {},
+	};
+	window.RegisterViewListener = function (name, onReady) {
+		const l = { on(ev, fn) { if (ev === "keyIntercepted") handlers.push(fn); }, unregister() { handlers.length = 0; } };
+		setTimeout(onReady, 0);
+		return l;
+	};
+	window.__fireKeyEvent = function (ev) {
+		if (!intercepted.has(ev)) return false;
+		handlers.forEach((fn) => fn(ev, 0, 0, 0));
+		return true;
+	};
 })();

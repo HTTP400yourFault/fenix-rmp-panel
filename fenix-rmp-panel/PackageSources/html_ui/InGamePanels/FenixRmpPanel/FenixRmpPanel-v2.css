@@ -15,6 +15,11 @@ ingame-ui#FenixRmpPanel {
 	width: 100% !important;
 	height: 100% !important;
 }
+/* Hidden by the show/hide hotkey: still open, but invisible and click-through */
+ingame-ui#FenixRmpPanel.rmpHotkeyHidden {
+	opacity: 0;
+	pointer-events: none;
+}
 ingame-ui#FenixRmpPanel .ingameUiContent {
 	display: flex !important;
 	flex-direction: column !important;
@@ -256,6 +261,11 @@ ingame-ui#FenixRmpPanel .ingameUiContent {
 	color: #dfe5ea;
 }
 .rmp-keys span { margin-right: calc(var(--screenHeight) * (10px / 1080)); white-space: nowrap; }
+.rmp-keys .hint { cursor: pointer; border-radius: calc(var(--screenHeight) * (3px / 1080)); padding: 0 calc(var(--screenHeight) * (2px / 1080)); }
+.rmp-keys .hint:hover { background-color: rgba(0, 0, 0, 0.25); color: #fff; }
+.rmp-keys .hint.capturing kbd { background-color: var(--entry); border-color: var(--entry); color: #0b0b0c; }
+.rmp-keys .rmp-reset { margin-left: auto; margin-right: 0; cursor: pointer; text-decoration: underline; color: #cfd6dc; }
+.rmp-keys .rmp-reset:hover { color: #fff; }
 .rmp-keys kbd {
 	display: inline-block;
 	min-width: calc(var(--screenHeight) * (18px / 1080));

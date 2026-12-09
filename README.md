@@ -14,16 +14,30 @@ To tune quickly, it learns how far one knob click moves the display, jumps most 
 
 Click the radio icon in the toolbar, then click inside the panel so it takes your keystrokes. While the panel has focus, the sim ignores the keyboard.
 
-| Key | Action |
+| Key (default) | Action |
 |---|---|
 | `0`-`9` | Type a frequency. The leading `1` is optional: `2435` means 124.350 |
 | `.` | Optional decimal point |
-| `Enter` | Load the typed frequency into STBY |
-| `+` | Swap STBY and ACTIVE |
-| `*` | Load and swap in one step |
-| `-` / `Esc` | Clear the entry |
+| `*` | Load the typed frequency into STBY |
+| `S` | Swap STBY and ACTIVE |
+| `Enter` | Load and swap in one step |
+| `-` | Clear the entry (`Esc` always clears too) |
 | `/` | Switch between RMP 1 and RMP 2 |
 | `Backspace` | Delete the last digit |
+
+### Show/hide hotkey
+
+While the panel is open, it intercepts the sim command **ATC PANEL CHOICE 9** (`ATC_MENU_9`) and uses it to show or hide itself. To use it:
+
+1. In **Settings > Controls**, open your keyboard profile, search for **ATC PANEL CHOICE 9** and bind it to a key (for example numpad `*`). Remove any other binding on that command.
+2. Open the panel from the toolbar once per flight.
+3. Press the key while flying to show the panel. It appears with the entry box focused, so you can type straight away. Press the key again to hide it.
+
+After **load and swap** puts the new frequency in ACTIVE, the panel hides itself after about a second. **Load** alone leaves it open. Hidden means invisible and click-through, not closed. Opening the panel from the toolbar always shows it. To use a different sim command, change `HOTKEY_EVENT` in `FenixRmpPanel.js`.
+
+### Changing keys
+
+Click a hint in the panel's bottom row, then press the new key (`Esc` cancels). Bindings are saved with the sim's data storage and load every time the panel opens. Digits, `.` and `Backspace` are reserved for typing. If you pick a key another action already uses, the two actions trade keys. A **reset** link restores the defaults.
 
 Numpad keys work with Num Lock on or off.
 
